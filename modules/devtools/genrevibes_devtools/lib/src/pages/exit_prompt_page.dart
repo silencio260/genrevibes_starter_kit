@@ -1,3 +1,4 @@
+import 'package:genrevibes_core/genrevibes_core.dart';
 import 'package:flutter/material.dart';
 import 'package:genrevibes_exit_prompt/genrevibes_exit_prompt.dart';
 
@@ -66,8 +67,14 @@ class _DevExitPromptPageState extends State<DevExitPromptPage> {
               ),
           ],
           selected: <ExitButtonEmphasis>{_exitButton},
-          onSelectionChanged: (selection) =>
-              setState(() => _exitButton = selection.first),
+          onSelectionChanged: (selection) {
+            KitUiTelemetry.action(
+              ModalRoute.of(context)?.settings.name,
+              'select_exit_button_emphasis',
+              option: selection.first.wireName,
+            );
+            setState(() => _exitButton = selection.first);
+          },
         ),
         const DevHeading('Styles'),
         for (final style in ExitPromptStyle.values)
@@ -84,7 +91,8 @@ class _DevExitPromptPageState extends State<DevExitPromptPage> {
                 style: const TextStyle(fontSize: 11),
               ),
               trailing: const Icon(Icons.play_arrow),
-              onTap: () => _preview(style),
+              onTap: KitUiTelemetry.tap(ModalRoute.of(context)?.settings.name,
+                  'preview_exit_prompt', () => _preview(style)),
             ),
           ),
         if (_last != null) ...<Widget>[

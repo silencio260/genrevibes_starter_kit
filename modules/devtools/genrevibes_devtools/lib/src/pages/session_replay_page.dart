@@ -1,3 +1,4 @@
+import 'package:genrevibes_core/genrevibes_core.dart';
 import 'package:flutter/material.dart';
 import 'package:genrevibes_analytics/genrevibes_analytics.dart';
 
@@ -48,10 +49,12 @@ class DevSessionReplayPage extends StatelessWidget {
           ),
           _OverrideSelector(
             value: plan.manualOverride,
-            onChanged: (value) async {
+            onChanged: KitUiTelemetry.select(
+                ModalRoute.of(context)?.settings.name, 'select_override',
+                (value) async {
               await controller.setOverride(value);
               refresh();
-            },
+            })!,
           ),
           const DevHeading('Rollout'),
           DevFact('Master switch', policy.enabled ? 'on' : 'off'),
@@ -67,6 +70,7 @@ class DevSessionReplayPage extends StatelessWidget {
             'enters the group as the number comes down.',
           ),
           ActionRow(
+            telemetryId: 'draw_a_new_bucket',
             label: 'Draw a new bucket',
             subtitle: 'Moves this install somewhere else in the rollout, to '
                 'test a percentage without editing storage. Production never '
@@ -105,6 +109,7 @@ class DevSessionReplayPage extends StatelessWidget {
           ),
           const DevHeading('Provider'),
           ActionRow(
+            telemetryId: 'ask_the_sdk_whether_it_is_recording',
             label: 'Ask the SDK whether it is recording',
             subtitle: "The provider's own answer, not the plan. A disagreement "
                 'means a start or stop call failed silently.',

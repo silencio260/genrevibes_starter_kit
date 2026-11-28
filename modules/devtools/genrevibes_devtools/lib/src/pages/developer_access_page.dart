@@ -55,6 +55,7 @@ class DevDeveloperAccessPage extends StatelessWidget {
           if (identity != null) ...<Widget>[
             DevFact('Device ID (unhashed)', vendorId ?? 'unresolved'),
             ActionRow(
+              telemetryId: 'copy_device_id',
               label: 'Copy device ID',
               subtitle: 'For checking only. A list takes the hash below, '
                   'never this.',
@@ -70,6 +71,7 @@ class DevDeveloperAccessPage extends StatelessWidget {
           ],
           DevFact('Device hash', access.deviceHash ?? 'unresolved'),
           ActionRow(
+            telemetryId: 'copy_device_hash',
             label: 'Copy device hash',
             subtitle: 'The value to add to a developer device list.',
             icon: Icons.copy,
@@ -100,6 +102,7 @@ class DevDeveloperAccessPage extends StatelessWidget {
                   DevFact('Advertising ID', reading.data ?? 'reading…'),
             ),
             ActionRow(
+              telemetryId: 'copy_advertising_id',
               label: 'Copy advertising ID',
               subtitle: 'To register this phone as a test device in an ad '
                   'network.',
@@ -132,6 +135,7 @@ class DevDeveloperAccessPage extends StatelessWidget {
                 : '${access.attemptsRemaining} attempts remaining',
           ),
           ActionRow(
+            telemetryId: 'clear_passcode_lockout',
             label: 'Clear passcode lockout',
             subtitle: 'A development build clears it on launch as well.',
             icon: Icons.lock_reset,

@@ -51,12 +51,16 @@ final class LaunchJourney {
 
   /// Revenue events are never copied: a prefixed `ad_impression` (or any copy
   /// carrying `value` + `currency`) would count the same money twice in GA4.
-  static const Set<String> _neverPrefixed = {'ad_impression'};
+  static const Set<String> _neverPrefixed = {
+    'ad_impression',
+    'ad_revenue_estimate',
+  };
 
   final Future<String?> Function() _appInstanceId;
   final Stopwatch _clock = Stopwatch();
   final ValueNotifier<bool> _splashCapReached = ValueNotifier<bool>(false);
-  final List<(String, Map<String, Object?>, JourneySender?)> _pending = [];
+  final List<(String, Map<String, Object?>, JourneySender?, bool)> _pending =
+      [];
   final Set<String> _once = {};
 
   LaunchJourneyConfig _config = const LaunchJourneyConfig();
@@ -108,9 +112,9 @@ final class LaunchJourney {
   /// Whether the path to home is still open on this launch.
   bool get beforeHome => _windowOpen;
 
-  String? get _prefix {
+  String? _prefix(bool beforeHome) {
     final number = _launchNumber;
-    if (!_windowOpen || number == null || number > _config.prefixedLaunches) {
+    if (!beforeHome || number == null || number > _config.prefixedLaunches) {
       return null;
     }
     return 'l${number}_';
@@ -128,22 +132,23 @@ final class LaunchJourney {
   ) {
     if (_dropAll) return;
     if (!_attached) {
-      _pending.add((name, properties, send));
+      _pending.add((name, properties, send, _windowOpen));
       return;
     }
-    _emit(name, properties, send);
+    _emit(name, properties, send, beforeHome: _windowOpen);
   }
 
   void _emit(
     String name,
     Map<String, Object?> properties,
-    JourneySender send,
-  ) {
+    JourneySender send, {
+    required bool beforeHome,
+  }) {
     final number = _launchNumber;
     final withLaunch =
         number == null ? properties : {...properties, 'launch_number': number};
     send(name, withLaunch);
-    final prefix = _prefix;
+    final prefix = _prefix(beforeHome);
     if (prefix == null || _neverPrefixed.contains(name)) return;
     send(
       '$prefix$name',
@@ -153,17 +158,23 @@ final class LaunchJourney {
     );
   }
 
+  /// Records an event through the attached sender, or holds it until attach.
+  /// Ordinary events do not replace the last funnel step used for drop-off.
+  void track(String name, Map<String, Object?> properties) {
+    if (_dropAll) return;
+    final send = _send;
+    if (!_attached || send == null) {
+      _pending.add((name, properties, null, _windowOpen));
+    } else {
+      _emit(name, properties, send, beforeHome: _windowOpen);
+    }
+  }
+
   /// A step on the path, with `ms_since_launch`.
   void step(String name, [Map<String, Object?> properties = const {}]) {
     if (_dropAll) return;
     _lastStep = name;
-    final withTime = {...properties, 'ms_since_launch': _ms};
-    final send = _send;
-    if (!_attached || send == null) {
-      _pending.add((name, withTime, null));
-    } else {
-      _emit(name, withTime, send);
-    }
+    track(name, {...properties, 'ms_since_launch': _ms});
     _persist();
   }
 
@@ -282,10 +293,12 @@ final class LaunchJourney {
     }
 
     final int number;
-    if (storedInstall == null) {
+    if (storedCount == 0) {
       // First run of this tracking: a new install, or an older version updated.
       number = alreadyOnboarded ? _config.prefixedLaunches + 1 : 1;
-    } else if (install != null && install != storedInstall) {
+    } else if (storedInstall != null &&
+        install != null &&
+        install != storedInstall) {
       // Android restored the old preferences into a fresh install.
       number = 1;
     } else {
@@ -302,8 +315,8 @@ final class LaunchJourney {
     _attached = true;
     final held = List.of(_pending);
     _pending.clear();
-    for (final (name, properties, sender) in held) {
-      _emit(name, properties, sender ?? send);
+    for (final (name, properties, sender, beforeHome) in held) {
+      _emit(name, properties, sender ?? send, beforeHome: beforeHome);
     }
 
     final abandoned = number > 1 ? _parseLastLaunch(previous) : null;

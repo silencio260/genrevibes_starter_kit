@@ -1,3 +1,4 @@
+import 'package:genrevibes_core/genrevibes_core.dart';
 import 'package:flutter/material.dart';
 import 'package:genrevibes_analytics/genrevibes_analytics.dart';
 
@@ -47,6 +48,13 @@ class _DevAnalyticsPageState extends State<DevAnalyticsPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: Navigator.canPop(context)
+            ? BackButton(onPressed: () {
+                KitUiTelemetry.action(
+                    ModalRoute.of(context)?.settings.name, 'back');
+                Navigator.maybePop(context);
+              })
+            : null,
         title: const Text('Analytics'),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(60),
@@ -207,10 +215,16 @@ class _EventRowState extends State<_EventRow> {
                       _expanded ? Icons.expand_less : Icons.tune,
                       size: 20,
                     ),
-                    onPressed: () => setState(() => _expanded = !_expanded),
+                    onPressed: KitUiTelemetry.tap(
+                        ModalRoute.of(context)?.settings.name,
+                        'toggle_event_parameters',
+                        () => setState(() => _expanded = !_expanded)),
                   ),
                 FilledButton.tonal(
-                  onPressed: _sending ? null : _fire,
+                  onPressed: KitUiTelemetry.tap(
+                      ModalRoute.of(context)?.settings.name,
+                      'send_test_event',
+                      _sending ? null : _fire),
                   child: _sending
                       ? const SizedBox(
                           width: 14,

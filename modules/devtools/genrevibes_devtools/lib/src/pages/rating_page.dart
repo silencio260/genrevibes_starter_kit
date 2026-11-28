@@ -93,6 +93,7 @@ class _DevRatingPageState extends State<DevRatingPage> {
         const DevHeading('Ask'),
         if (tools?.askNow != null)
           ActionRow(
+            telemetryId: 'ask_now',
             label: 'Ask now',
             subtitle: 'The app\'s real ask, skipping the timing rules. Records '
                 'the ask and the answer, like a real one. An opt-out still '
@@ -107,6 +108,7 @@ class _DevRatingPageState extends State<DevRatingPage> {
           ),
         if (tools?.previewPrompt != null)
           ActionRow(
+            telemetryId: 'preview_the_prompt',
             label: 'Preview the prompt',
             subtitle: 'Shows the app\'s prompt. Records nothing.',
             icon: Icons.visibility_outlined,
@@ -115,11 +117,13 @@ class _DevRatingPageState extends State<DevRatingPage> {
           ),
         if (storeReview != null) ...<Widget>[
           ActionRow(
+            telemetryId: 'can_the_store_sheet_show',
             label: 'Can the store sheet show?',
             icon: Icons.help_outline,
             run: () => storeReview.isAvailable(),
           ),
           ActionRow(
+            telemetryId: 'request_the_store_sheet',
             label: 'Request the store sheet',
             subtitle: 'Records nothing. "ok" means the store took the request, '
                 'not that the sheet appeared: the store rations it and '
@@ -129,6 +133,7 @@ class _DevRatingPageState extends State<DevRatingPage> {
             run: () => storeReview.requestReview(),
           ),
           ActionRow(
+            telemetryId: 'open_the_store_listing',
             label: 'Open the store listing',
             icon: Icons.open_in_new,
             run: () => storeReview.openStoreListing(),
@@ -148,6 +153,7 @@ class _DevRatingPageState extends State<DevRatingPage> {
             Duration(days: 7),
           ])
             ActionRow(
+              telemetryId: 'forward',
               label: 'Forward ${_span(step)}',
               icon: Icons.fast_forward,
               run: () async {
@@ -157,6 +163,7 @@ class _DevRatingPageState extends State<DevRatingPage> {
               },
             ),
           ActionRow(
+            telemetryId: 'back_to_real_time',
             label: 'Back to real time',
             icon: Icons.schedule,
             run: () async {
@@ -168,6 +175,7 @@ class _DevRatingPageState extends State<DevRatingPage> {
         ],
         const DevHeading('History'),
         ActionRow(
+          telemetryId: 'count_an_app_open',
           label: 'Count an app open',
           icon: Icons.login,
           run: () async {
@@ -177,6 +185,7 @@ class _DevRatingPageState extends State<DevRatingPage> {
           },
         ),
         ActionRow(
+          telemetryId: 'reset_prompt_history',
           label: 'Reset prompt history',
           subtitle: 'Clears the opt-out, the last ask and the app opens. '
               'Keeps the install date and the counters.',
@@ -190,6 +199,7 @@ class _DevRatingPageState extends State<DevRatingPage> {
         ),
         if (triggers.isNotEmpty)
           ActionRow(
+            telemetryId: 'full_reset',
             label: 'Full reset',
             subtitle:
                 'Prompt history and every counter (${triggers.join(', ')}), '

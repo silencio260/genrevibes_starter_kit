@@ -68,12 +68,20 @@ class _DevModulesPageState extends State<DevModulesPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: Navigator.canPop(context)
+            ? BackButton(onPressed: () {
+                KitUiTelemetry.action(
+                    ModalRoute.of(context)?.settings.name, 'back');
+                Navigator.maybePop(context);
+              })
+            : null,
         title: const Text('Modules'),
         actions: <Widget>[
           IconButton(
             tooltip: 'Refresh',
             icon: const Icon(Icons.refresh),
-            onPressed: () => setState(() {}),
+            onPressed: KitUiTelemetry.tap(ModalRoute.of(context)?.settings.name,
+                'refresh', () => setState(() {})),
           ),
         ],
       ),
@@ -93,7 +101,10 @@ class _DevModulesPageState extends State<DevModulesPage> {
                     style: TextStyle(fontWeight: FontWeight.bold)),
                 const Spacer(),
                 TextButton(
-                  onPressed: () => setState(_timeline.clear),
+                  onPressed: KitUiTelemetry.tap(
+                      ModalRoute.of(context)?.settings.name,
+                      'clear_timeline',
+                      () => setState(_timeline.clear)),
                   child: const Text('Clear'),
                 ),
               ],

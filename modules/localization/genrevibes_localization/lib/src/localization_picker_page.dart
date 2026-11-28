@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:genrevibes_core/genrevibes_core.dart';
 
 import 'localization_picker.dart';
 
@@ -18,6 +19,7 @@ class LocalizationPickerPage extends StatefulWidget {
     this.bottom,
     this.showBackButton,
     this.confirmAtBottom = false,
+    this.telemetryPage,
   });
 
   final List<LocalizationPickerItem> items;
@@ -37,6 +39,9 @@ class LocalizationPickerPage extends StatefulWidget {
   /// Keep a labelled action below the list for first-run language selection.
   final bool confirmAtBottom;
 
+  /// Optional allowlisted page ID supplied by the host for control events.
+  final String? telemetryPage;
+
   /// Controls physical placement independently of each label's reading order.
   /// Null follows the surrounding layout direction.
   final TextDirection? layoutDirection;
@@ -50,6 +55,8 @@ class _LocalizationPickerPageState extends State<LocalizationPickerPage> {
   String _query = '';
 
   void _confirm() {
+    KitUiTelemetry.action(widget.telemetryPage, 'select_language',
+        option: _selected ?? 'device');
     final choice = LocalizationChoice(_selected);
     final onConfirmed = widget.onConfirmed;
     if (onConfirmed != null) {
@@ -76,13 +83,23 @@ class _LocalizationPickerPageState extends State<LocalizationPickerPage> {
     final showDevice = query.isEmpty ||
         widget.labels.deviceDefault.toLowerCase().contains(query);
     final count = matches.length + (showDevice ? 1 : 0);
+    final showBack = widget.showBackButton ?? widget.onConfirmed == null;
 
     return Directionality(
       textDirection: layoutDirection,
       child: Scaffold(
         appBar: AppBar(
-          automaticallyImplyLeading:
-              widget.showBackButton ?? widget.onConfirmed == null,
+          automaticallyImplyLeading: showBack,
+          leading: showBack &&
+                  widget.telemetryPage != null &&
+                  Navigator.canPop(context)
+              ? BackButton(
+                  onPressed: () {
+                    KitUiTelemetry.action(widget.telemetryPage, 'back');
+                    Navigator.maybePop(context);
+                  },
+                )
+              : null,
           centerTitle: true,
           title: Text(widget.labels.title,
               textDirection: textDirection,
@@ -185,8 +202,14 @@ class _LocalizationPickerPageState extends State<LocalizationPickerPage> {
                                     child: InkWell(
                                       onTap: widget.isSaving
                                           ? null
-                                          : () =>
-                                              setState(() => _selected = value),
+                                          : () {
+                                              KitUiTelemetry.action(
+                                                widget.telemetryPage,
+                                                'highlight_language',
+                                                option: value ?? 'device',
+                                              );
+                                              setState(() => _selected = value);
+                                            },
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 16, vertical: 14),

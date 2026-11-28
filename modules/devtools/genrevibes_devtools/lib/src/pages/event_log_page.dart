@@ -1,3 +1,4 @@
+import 'package:genrevibes_core/genrevibes_core.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -54,12 +55,20 @@ class _DevEventLogPageState extends State<DevEventLogPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: Navigator.canPop(context)
+            ? BackButton(onPressed: () {
+                KitUiTelemetry.action(
+                    ModalRoute.of(context)?.settings.name, 'back');
+                Navigator.maybePop(context);
+              })
+            : null,
         title: const Text('Event log'),
         actions: <Widget>[
           IconButton(
             tooltip: 'Clear',
             icon: const Icon(Icons.delete_sweep),
-            onPressed: () => setState(widget.observer.clear),
+            onPressed: KitUiTelemetry.tap(ModalRoute.of(context)?.settings.name,
+                'clear_event_log', () => setState(widget.observer.clear)),
           ),
         ],
         bottom: PreferredSize(
@@ -82,8 +91,10 @@ class _DevEventLogPageState extends State<DevEventLogPage> {
                   children: <Widget>[
                     Switch(
                       value: _failuresOnly,
-                      onChanged: (value) =>
-                          setState(() => _failuresOnly = value),
+                      onChanged: KitUiTelemetry.select(
+                          ModalRoute.of(context)?.settings.name,
+                          'filter_failures',
+                          (value) => setState(() => _failuresOnly = value)),
                     ),
                     const Text('Only what did not fully deliver',
                         style: TextStyle(fontSize: 11)),
@@ -165,12 +176,12 @@ class _EventTile extends StatelessWidget {
             padding: const EdgeInsets.only(top: 2),
             child: Text(
               <String>[
-                      for (final sink in report.attemptedSinks)
-                        report.successfulSinks.contains(sink)
-                            ? '✓ $sink'
-                            : '✗ $sink '
-                                '(${report.failures[sink]?.code.name ?? "failed"})',
-                    ].join('   '),
+                for (final sink in report.attemptedSinks)
+                  report.successfulSinks.contains(sink)
+                      ? '✓ $sink'
+                      : '✗ $sink '
+                          '(${report.failures[sink]?.code.name ?? "failed"})',
+              ].join('   '),
               style: TextStyle(fontSize: 11, color: colour),
             ),
           ),
