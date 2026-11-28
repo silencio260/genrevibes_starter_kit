@@ -1,3 +1,4 @@
+import 'package:genrevibes_core/genrevibes_core.dart';
 import 'package:genrevibes_developer_access/genrevibes_developer_access.dart';
 import 'package:flutter/material.dart';
 
@@ -30,6 +31,7 @@ class StarterKitLabScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final entries = <_Entry>[
       _Entry(
+          id: 'rating',
           title: 'Rating',
           subtitle: 'History, ask now, store sheet and reset',
           icon: Icons.star_outline,
@@ -43,6 +45,7 @@ class StarterKitLabScreen extends StatelessWidget {
                   ),
           missing: 'rating controller wiring'),
       _Entry(
+          id: 'onboarding',
           title: 'Onboarding',
           subtitle: 'Completion state and reset',
           icon: Icons.flag_outlined,
@@ -51,6 +54,7 @@ class StarterKitLabScreen extends StatelessWidget {
               : () => DevOnboardingPage(controller: host.onboarding!),
           missing: 'onboarding controller wiring'),
       _Entry(
+        id: 'modules',
         title: 'Modules',
         subtitle:
             '${host.kit.registeredModuleIds.length} registered · health and timeline',
@@ -58,6 +62,7 @@ class StarterKitLabScreen extends StatelessWidget {
         build: () => DevModulesPage(kit: host.kit),
       ),
       _Entry(
+        id: 'analytics',
         title: 'Analytics',
         subtitle: '${host.catalogue.events.length} events, fired individually',
         icon: Icons.insights,
@@ -70,6 +75,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_analytics',
       ),
       _Entry(
+        id: 'session_replay',
         title: 'Session replay',
         subtitle: host.sessionReplay == null
             ? 'not wired'
@@ -84,6 +90,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'a SessionReplayController passed from bootstrap',
       ),
       _Entry(
+        id: 'event_log',
         title: 'Event log',
         subtitle: 'Every analytics event the app emits, live',
         icon: Icons.receipt_long,
@@ -93,6 +100,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'a RecordingDeliveryObserver passed from bootstrap',
       ),
       _Entry(
+        id: 'kit_log',
         title: 'Kit log',
         subtitle: 'What every module reported',
         icon: Icons.article,
@@ -101,6 +109,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'a RecordingKitLogger passed from bootstrap',
       ),
       _Entry(
+        id: 'remote_config',
         title: 'Remote config',
         subtitle: host.remoteConfigSchema == null
             ? 'not wired'
@@ -115,6 +124,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_remote_config',
       ),
       _Entry(
+        id: 'ads',
         title: 'Ads',
         subtitle: 'Load, show, and why one is blocked',
         icon: Icons.ads_click,
@@ -129,6 +139,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_ads',
       ),
       _Entry(
+        id: 'consent',
         title: 'Consent',
         subtitle: 'UMP snapshot and forms',
         icon: Icons.privacy_tip,
@@ -138,6 +149,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_consent',
       ),
       _Entry(
+        id: 'purchases',
         title: 'Purchases',
         subtitle: 'Entitlements, products, paywall',
         icon: Icons.shopping_cart,
@@ -147,6 +159,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_iap',
       ),
       _Entry(
+        id: 'push',
         title: 'Push',
         subtitle: 'Subscription, permission, tags',
         icon: Icons.notifications_active,
@@ -155,6 +168,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_notifications',
       ),
       _Entry(
+        id: 'local_notifications',
         title: 'Local notifications',
         subtitle: 'Show, schedule, list pending',
         icon: Icons.schedule,
@@ -164,6 +178,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_notifications_local',
       ),
       _Entry(
+        id: 'permissions',
         title: 'Permissions',
         subtitle: 'Check and request every kind',
         icon: Icons.lock_open,
@@ -173,6 +188,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_permissions',
       ),
       _Entry(
+        id: 'identity_engagement',
         title: 'Identity & engagement',
         subtitle: 'Install id, retention, targeting',
         icon: Icons.fingerprint,
@@ -185,6 +201,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_device_identity / genrevibes_engagement',
       ),
       _Entry(
+        id: 'developer_access',
         title: 'Developer access',
         subtitle: host.developerAccess == null
             ? 'not wired'
@@ -200,6 +217,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_developer_access',
       ),
       _Entry(
+        id: 'exit_prompt',
         title: 'Exit prompt',
         subtitle: 'Preview every Back style with this app\'s content',
         icon: Icons.exit_to_app,
@@ -209,6 +227,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_exit_prompt',
       ),
       _Entry(
+        id: 'navigation_bar',
         title: 'Navigation bar',
         subtitle: host.navigationBar == null
             ? 'not wired'
@@ -222,6 +241,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_system_ui',
       ),
       _Entry(
+        id: 'storage',
         title: 'Storage',
         subtitle: 'Namespaced keys beside their legacy keys',
         icon: Icons.storage,
@@ -234,6 +254,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_storage',
       ),
       _Entry(
+        id: 'crash',
         title: 'Crash',
         subtitle: 'Non-fatal, breadcrumb, uncaught',
         icon: Icons.bug_report,
@@ -242,6 +263,7 @@ class StarterKitLabScreen extends StatelessWidget {
         missing: 'genrevibes_crash',
       ),
       _Entry(
+        id: 'feedback',
         title: 'Feedback',
         subtitle: 'Submit feedback, contact, rating',
         icon: Icons.feedback,
@@ -277,6 +299,7 @@ class StarterKitLabScreen extends StatelessWidget {
 
 class _Entry {
   const _Entry({
+    required this.id,
     required this.title,
     required this.subtitle,
     required this.icon,
@@ -284,6 +307,7 @@ class _Entry {
     this.missing,
   });
 
+  final String id;
   final String title;
   final String subtitle;
   final IconData icon;
@@ -324,11 +348,17 @@ class _EntryTile extends StatelessWidget {
             ? const Icon(Icons.chevron_right)
             : Icon(Icons.block, size: 16, color: scheme.outline),
         onTap: available
-            ? () => Navigator.of(context).push(
+            ? () {
+                KitUiTelemetry.action('kit_lab', 'open_section',
+                    option: entry.id);
+                Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                      builder: (_) =>
-                          _DevAccessGuard(host: host, child: entry.build!())),
-                )
+                    settings: RouteSettings(name: 'kit_lab_${entry.id}'),
+                    builder: (_) =>
+                        _DevAccessGuard(host: host, child: entry.build!()),
+                  ),
+                );
+              }
             : null,
       ),
     );

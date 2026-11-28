@@ -26,9 +26,7 @@ String _liveSubtitle(DeveloperAdSwitches switches) {
       : switches.liveInventory
           ? 'On: this phone gets real ads'
           : 'Off: this phone gets test ads';
-  return switches.restartRequired
-      ? '$state · restart the app to apply'
-      : state;
+  return switches.restartRequired ? '$state · restart the app to apply' : state;
 }
 
 /// Ads: what the policy currently permits, and the provider's own operations.
@@ -91,10 +89,12 @@ class DevAdsPage extends StatelessWidget {
               style: const TextStyle(fontSize: 11),
             ),
             value: !switches.allSwitchedOff,
-            onChanged: (enabled) async {
+            onChanged: KitUiTelemetry.select(
+                ModalRoute.of(context)?.settings.name, 'enable_ads',
+                (enabled) async {
               await switches.setAllEnabled(enabled);
               refresh();
-            },
+            }),
           ),
           for (final format in _switchableFormats)
             SwitchListTile(
@@ -113,10 +113,12 @@ class DevAdsPage extends StatelessWidget {
                 style: const TextStyle(fontSize: 11),
               ),
               value: !switches.isSwitchedOff(format),
-              onChanged: (enabled) async {
+              onChanged: KitUiTelemetry.select(
+                  ModalRoute.of(context)?.settings.name, 'enable_format',
+                  (enabled) async {
                 await switches.setEnabled(format, enabled);
                 refresh();
-              },
+              }),
             ),
         ],
         if (switches != null) ...<Widget>[
@@ -138,12 +140,15 @@ class DevAdsPage extends StatelessWidget {
             ),
             value: switches.liveInventory,
             // A run that forces real ads can't be switched to test ads here.
-            onChanged: switches.liveInventoryForced
-                ? null
-                : (live) async {
-                    await switches.setLiveInventory(live);
-                    refresh();
-                  },
+            onChanged: KitUiTelemetry.select(
+                ModalRoute.of(context)?.settings.name,
+                'live_inventory',
+                switches.liveInventoryForced
+                    ? null
+                    : (live) async {
+                        await switches.setLiveInventory(live);
+                        refresh();
+                      }),
           ),
           const DevNote(
             'On: this phone gets real ads, to check live fill. Off: test ads. '
@@ -165,6 +170,7 @@ class DevAdsPage extends StatelessWidget {
           DevFact(
               'Currently showing', policy.showingPlacement?.id ?? 'nothing'),
           ActionRow(
+            telemetryId: 'toggle_premium_suppression',
             label: 'Toggle premium suppression',
             icon: Icons.workspace_premium,
             run: () async {
@@ -183,6 +189,7 @@ class DevAdsPage extends StatelessWidget {
             ),
           DevFact('Provider ready', '${provider.isReady(placement)}'),
           ActionRow(
+            telemetryId: 'load',
             label: 'Load',
             icon: Icons.download,
             timeout: const Duration(seconds: 30),
@@ -193,6 +200,7 @@ class DevAdsPage extends StatelessWidget {
             },
           ),
           ActionRow(
+            telemetryId: 'show',
             label: 'Show',
             icon: Icons.play_circle,
             timeout: const Duration(seconds: 60),
@@ -207,6 +215,7 @@ class DevAdsPage extends StatelessWidget {
             },
           ),
           ActionRow(
+            telemetryId: 'discard',
             label: 'Discard',
             icon: Icons.delete_outline,
             run: () async {
@@ -250,6 +259,7 @@ class DevConsentPage extends StatelessWidget {
           DevFact('Observed at', snapshot.observedAt.toIso8601String()),
           const DevHeading('Actions'),
           ActionRow(
+            telemetryId: 'show_privacy_options_form',
             label: 'Show privacy options form',
             icon: Icons.privacy_tip,
             timeout: const Duration(seconds: 60),
@@ -263,6 +273,7 @@ class DevConsentPage extends StatelessWidget {
           // elsewhere never sees it without simulating a region.
           if (kDebugMode && gate.supportsFormPreview)
             ActionRow(
+              telemetryId: 'preview_consent_form_eea',
               label: 'Preview consent form (EEA)',
               subtitle: 'Debug builds only. Simulates the EEA for this device '
                   'and stores the answer like a real one; Reset consent '
@@ -280,6 +291,7 @@ class DevConsentPage extends StatelessWidget {
               },
             ),
           ActionRow(
+            telemetryId: 'reset_consent',
             label: 'Reset consent',
             subtitle: 'Clears the stored decision. QA only.',
             icon: Icons.restart_alt,
@@ -339,6 +351,7 @@ class DevConsentPage extends StatelessWidget {
               },
             ),
             ActionRow(
+              telemetryId: 'copy_tc_string',
               label: 'Copy TC string',
               icon: Icons.copy,
               run: () async {
@@ -390,6 +403,7 @@ class DevPurchasesPage extends StatelessWidget {
             'Account identification', '${capabilities.accountIdentification}'),
         const DevHeading('Actions'),
         ActionRow(
+          telemetryId: 'read_entitlements',
           label: 'Read entitlements',
           icon: Icons.verified,
           run: () async {
@@ -402,6 +416,7 @@ class DevPurchasesPage extends StatelessWidget {
           },
         ),
         ActionRow(
+          telemetryId: 'force_refresh_entitlements',
           label: 'Force refresh entitlements',
           icon: Icons.sync,
           run: () async {
@@ -412,6 +427,7 @@ class DevPurchasesPage extends StatelessWidget {
           },
         ),
         ActionRow(
+          telemetryId: 'fetch_products',
           label: 'Fetch products',
           icon: Icons.shopping_bag,
           run: () async {
@@ -424,6 +440,7 @@ class DevPurchasesPage extends StatelessWidget {
           },
         ),
         ActionRow(
+          telemetryId: 'present_paywall',
           label: 'Present paywall',
           icon: Icons.payment,
           timeout: const Duration(minutes: 3),
@@ -433,12 +450,14 @@ class DevPurchasesPage extends StatelessWidget {
           },
         ),
         ActionRow(
+          telemetryId: 'present_customer_centre',
           label: 'Present customer centre',
           icon: Icons.support_agent,
           timeout: const Duration(minutes: 3),
           run: provider.presentCustomerCenter,
         ),
         ActionRow(
+          telemetryId: 'restore_purchases',
           label: 'Restore purchases',
           icon: Icons.restore,
           timeout: const Duration(seconds: 60),
@@ -470,6 +489,7 @@ class DevPushPage extends StatelessWidget {
       subtitle: provider.providerId,
       builder: (refresh) => <Widget>[
         ActionRow(
+          telemetryId: 'read_subscription_state',
           label: 'Read subscription state',
           subtitle: 'Renders toSafeDiagnostics(), which is PII-free.',
           icon: Icons.fact_check,
@@ -485,6 +505,7 @@ class DevPushPage extends StatelessWidget {
           },
         ),
         ActionRow(
+          telemetryId: 'request_permission',
           label: 'Request permission',
           icon: Icons.notifications_active,
           timeout: const Duration(seconds: 60),
@@ -494,6 +515,7 @@ class DevPushPage extends StatelessWidget {
           },
         ),
         ActionRow(
+          telemetryId: 'opt_in',
           label: 'Opt in',
           icon: Icons.login,
           run: () async {
@@ -502,6 +524,7 @@ class DevPushPage extends StatelessWidget {
           },
         ),
         ActionRow(
+          telemetryId: 'opt_out',
           label: 'Opt out',
           icon: Icons.logout,
           run: () async {
@@ -510,12 +533,14 @@ class DevPushPage extends StatelessWidget {
           },
         ),
         ActionRow(
+          telemetryId: 'set_tag_kit_lab_true',
           label: 'Set tag kit_lab=true',
           icon: Icons.sell,
           run: () =>
               provider.setTags(const <String, String>{'kit_lab': 'true'}),
         ),
         ActionRow(
+          telemetryId: 'remove_tag_kit_lab',
           label: 'Remove tag kit_lab',
           icon: Icons.sell_outlined,
           run: () => provider.removeTags(const <String>['kit_lab']),
@@ -556,6 +581,7 @@ class DevPermissionsPage extends StatelessWidget {
         DevFact('Split media permissions', '${facts.hasSplitMediaPermissions}'),
         const DevHeading('Check — no prompt'),
         ActionRow(
+          telemetryId: 'check_every_kind',
           label: 'Check every kind',
           icon: Icons.checklist,
           run: () async {
@@ -575,6 +601,7 @@ class DevPermissionsPage extends StatelessWidget {
         const DevHeading('Request — prompts'),
         for (final kind in _kinds)
           ActionRow(
+            telemetryId: 'request',
             label: 'Request ${kind.name}',
             icon: Icons.lock_open,
             timeout: const Duration(seconds: 60),
@@ -585,6 +612,7 @@ class DevPermissionsPage extends StatelessWidget {
           ),
         const DevHeading('Settings'),
         ActionRow(
+          telemetryId: 'open_app_settings',
           label: 'Open app settings',
           icon: Icons.settings,
           run: provider.openSettings,
@@ -619,6 +647,7 @@ class DevIdentityPage extends StatelessWidget {
           DevFact('Advertising id', identity.current?.advertisingId ?? 'none'),
           DevFact('Tracking', identity.current?.tracking.name ?? '—'),
           ActionRow(
+            telemetryId: 'resolve',
             label: 'Resolve',
             subtitle: 'No tracking prompt.',
             icon: Icons.fingerprint,
@@ -629,6 +658,7 @@ class DevIdentityPage extends StatelessWidget {
             },
           ),
           ActionRow(
+            telemetryId: 'resolve_and_prompt_for_tracking',
             label: 'Resolve and prompt for tracking',
             subtitle: 'Shows the ATT dialog on iOS.',
             icon: Icons.track_changes,
@@ -656,6 +686,7 @@ class DevIdentityPage extends StatelessWidget {
             DevFact(entry.key, '${entry.value}'),
           const DevHeading('Actions'),
           ActionRow(
+            telemetryId: 'record_app_open',
             label: 'Record app open',
             icon: Icons.login,
             run: () async {
@@ -665,6 +696,7 @@ class DevIdentityPage extends StatelessWidget {
             },
           ),
           ActionRow(
+            telemetryId: 'record_session',
             label: 'Record session',
             icon: Icons.timer,
             run: () async {
@@ -700,6 +732,7 @@ class DevCrashPage extends StatelessWidget {
           ),
         const DevHeading('Actions'),
         ActionRow(
+          telemetryId: 'record_a_non_fatal',
           label: 'Record a non-fatal',
           icon: Icons.bug_report,
           run: () => crash.report(
@@ -711,16 +744,19 @@ class DevCrashPage extends StatelessWidget {
           ),
         ),
         ActionRow(
+          telemetryId: 'log_a_breadcrumb',
           label: 'Log a breadcrumb',
           icon: Icons.timeline,
           run: () => crash.log('kit lab breadcrumb'),
         ),
         ActionRow(
+          telemetryId: 'set_a_custom_key',
           label: 'Set a custom key',
           icon: Icons.key,
           run: () => crash.setCustomKey('kit_lab', true),
         ),
         ActionRow(
+          telemetryId: 'throw_an_uncaught_async_error',
           label: 'Throw an uncaught async error',
           subtitle: 'Goes to the guarded zone, not this row.',
           icon: Icons.error_outline,
@@ -750,6 +786,7 @@ class DevFeedbackPage extends StatelessWidget {
       subtitle: provider.providerId,
       builder: (refresh) => <Widget>[
         ActionRow(
+          telemetryId: 'submit_feedback',
           label: 'Submit feedback',
           icon: Icons.feedback,
           timeout: const Duration(seconds: 30),
@@ -760,6 +797,7 @@ class DevFeedbackPage extends StatelessWidget {
           ),
         ),
         ActionRow(
+          telemetryId: 'submit_contact_message',
           label: 'Submit contact message',
           icon: Icons.mail,
           timeout: const Duration(seconds: 30),
@@ -772,6 +810,7 @@ class DevFeedbackPage extends StatelessWidget {
           ),
         ),
         ActionRow(
+          telemetryId: 'submit_a_5_star_rating',
           label: 'Submit a 5-star rating',
           icon: Icons.star,
           timeout: const Duration(seconds: 30),
@@ -797,12 +836,14 @@ class DevNotificationsPage extends StatelessWidget {
       title: 'Local notifications',
       builder: (refresh) => <Widget>[
         ActionRow(
+          telemetryId: 'request_permission',
           label: 'Request permission',
           icon: Icons.notifications,
           timeout: const Duration(seconds: 60),
           run: scheduler.requestPermission,
         ),
         ActionRow(
+          telemetryId: 'show_one_now',
           label: 'Show one now',
           icon: Icons.notification_add,
           run: () => scheduler.show(
@@ -814,6 +855,7 @@ class DevNotificationsPage extends StatelessWidget {
           ),
         ),
         ActionRow(
+          telemetryId: 'schedule_one_in_15_seconds',
           label: 'Schedule one in 15 seconds',
           icon: Icons.schedule,
           run: () => scheduler.schedule(
@@ -830,6 +872,7 @@ class DevNotificationsPage extends StatelessWidget {
           ),
         ),
         ActionRow(
+          telemetryId: 'list_pending',
           label: 'List pending',
           icon: Icons.list,
           run: () async {
@@ -842,6 +885,7 @@ class DevNotificationsPage extends StatelessWidget {
           },
         ),
         ActionRow(
+          telemetryId: 'cancel_all',
           label: 'Cancel all',
           icon: Icons.cancel,
           isDestructive: true,
@@ -915,6 +959,13 @@ class _DevStoragePageState extends State<DevStoragePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: Navigator.canPop(context)
+            ? BackButton(onPressed: () {
+                KitUiTelemetry.action(
+                    ModalRoute.of(context)?.settings.name, 'back');
+                Navigator.maybePop(context);
+              })
+            : null,
         title: const Text('Storage'),
         actions: <Widget>[
           IconButton(
@@ -924,7 +975,8 @@ class _DevStoragePageState extends State<DevStoragePage> {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.refresh),
-            onPressed: _loading ? null : _load,
+            onPressed: KitUiTelemetry.tap(ModalRoute.of(context)?.settings.name,
+                'refresh_storage', _loading ? null : _load),
           ),
         ],
       ),
@@ -982,6 +1034,7 @@ class DevOnboardingPage extends StatelessWidget {
       builder: (refresh) => [
             DevFact('Completed', controller.isCompleted ? 'yes' : 'no'),
             ActionRow(
+                telemetryId: 'mark_complete',
                 label: 'Mark complete',
                 icon: Icons.check,
                 run: () async {
@@ -990,6 +1043,7 @@ class DevOnboardingPage extends StatelessWidget {
                   return result;
                 }),
             ActionRow(
+                telemetryId: 'reset_completion',
                 label: 'Reset completion',
                 icon: Icons.restart_alt,
                 run: () async {

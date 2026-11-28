@@ -53,6 +53,56 @@ void main() {
     expect(journey.beforeHome, isFalse);
   });
 
+  test('late attachment keeps the original launch boundary', () async {
+    final journey = started();
+    journey.track('page_viewed', {'page': 'language_select'});
+    journey.deliver('ui_action', {'action': 'select_language'}, send);
+    journey.homeReached();
+    journey.track('page_viewed', {'page': 'settings'});
+
+    await journey.attach(
+      send: send,
+      store: MemoryKeyValueStore(),
+      alreadyOnboarded: false,
+      testDevice: false,
+    );
+
+    expect(names(), [
+      'app_launch',
+      'l1_app_launch',
+      'page_viewed',
+      'l1_page_viewed',
+      'ui_action',
+      'l1_ui_action',
+      'home_reached',
+      'l1_home_reached',
+      'page_viewed',
+    ]);
+  });
+
+  test('launch count advances without a Firebase instance ID', () async {
+    final store = MemoryKeyValueStore();
+    await started(install: null).attach(
+      send: send,
+      store: store,
+      alreadyOnboarded: false,
+      testDevice: false,
+    );
+    await Future<void>.delayed(Duration.zero);
+    sent.clear();
+
+    final second = started(install: null);
+    await second.attach(
+      send: send,
+      store: store,
+      alreadyOnboarded: false,
+      testDevice: false,
+    );
+
+    expect(second.launchNumber, 2);
+    expect(names(), contains('l2_app_launch'));
+  });
+
   test('revenue is never copied', () async {
     final journey = started();
     await journey.attach(
@@ -64,9 +114,15 @@ void main() {
     sent.clear();
 
     journey.deliver('ad_impression', {'value': 0.01, 'currency': 'USD'}, send);
+    journey.deliver('ad_revenue_estimate', {'value': 0.03}, send);
     journey.deliver('purchase', {'value': 1, 'currency': 'USD'}, send);
 
-    expect(names(), ['ad_impression', 'purchase', 'l1_purchase']);
+    expect(names(), [
+      'ad_impression',
+      'ad_revenue_estimate',
+      'purchase',
+      'l1_purchase',
+    ]);
     expect(sent.last.$2.containsKey('value'), isFalse);
   });
 

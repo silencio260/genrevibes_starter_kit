@@ -1,3 +1,4 @@
+import 'package:genrevibes_core/genrevibes_core.dart';
 import 'package:flutter/material.dart';
 import 'package:genrevibes_remote_config/genrevibes_remote_config.dart';
 
@@ -72,6 +73,13 @@ class _DevRemoteConfigPageState extends State<DevRemoteConfigPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: Navigator.canPop(context)
+            ? BackButton(onPressed: () {
+                KitUiTelemetry.action(
+                    ModalRoute.of(context)?.settings.name, 'back');
+                Navigator.maybePop(context);
+              })
+            : null,
         title: const Text('Remote config'),
         actions: <Widget>[
           IconButton(
@@ -83,7 +91,8 @@ class _DevRemoteConfigPageState extends State<DevRemoteConfigPage> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.cloud_download),
-            onPressed: _refreshing ? null : _refresh,
+            onPressed: KitUiTelemetry.tap(ModalRoute.of(context)?.settings.name,
+                'refresh_remote_config', _refreshing ? null : _refresh),
           ),
         ],
         bottom: PreferredSize(

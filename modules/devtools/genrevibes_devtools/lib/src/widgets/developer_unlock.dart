@@ -1,3 +1,4 @@
+import 'package:genrevibes_core/genrevibes_core.dart';
 import 'package:flutter/material.dart';
 import 'package:genrevibes_developer_access/genrevibes_developer_access.dart';
 
@@ -147,6 +148,7 @@ Future<PasscodeOutcome?> openDeveloperPasscodePage(
 }) {
   return Navigator.of(context).push<PasscodeOutcome>(
     MaterialPageRoute<PasscodeOutcome>(
+      settings: const RouteSettings(name: 'kit_lab_unlock'),
       builder: (_) {
         final page =
             DeveloperPasscodePage(controller: controller, theme: theme);
@@ -234,6 +236,13 @@ class _DeveloperPasscodePageState extends State<DeveloperPasscodePage> {
       child: Scaffold(
         backgroundColor: theme.backgroundColor,
         appBar: AppBar(
+          leading: Navigator.canPop(context)
+              ? BackButton(onPressed: () {
+                  KitUiTelemetry.action(
+                      ModalRoute.of(context)?.settings.name, 'back');
+                  Navigator.maybePop(context);
+                })
+              : null,
           backgroundColor: theme.appBarColor,
           foregroundColor: foreground,
           elevation: 0,
@@ -298,7 +307,10 @@ class _DeveloperPasscodePageState extends State<DeveloperPasscodePage> {
                   onChanged: (_) {
                     if (_error != null) setState(() => _error = null);
                   },
-                  onSubmitted: (_) => _submit(),
+                  onSubmitted: KitUiTelemetry.select(
+                      ModalRoute.of(context)?.settings.name,
+                      'submit_passcode_keyboard',
+                      (_) => _submit()),
                   decoration: InputDecoration(
                     hintText: 'Passcode',
                     hintStyle: TextStyle(color: theme.secondaryTextColor),
@@ -325,7 +337,10 @@ class _DeveloperPasscodePageState extends State<DeveloperPasscodePage> {
                             : Icons.visibility_off_outlined,
                         color: theme.secondaryTextColor,
                       ),
-                      onPressed: () => setState(() => _obscured = !_obscured),
+                      onPressed: KitUiTelemetry.tap(
+                          ModalRoute.of(context)?.settings.name,
+                          'toggle_passcode_visibility',
+                          () => setState(() => _obscured = !_obscured)),
                     ),
                   ),
                 ),
@@ -333,7 +348,10 @@ class _DeveloperPasscodePageState extends State<DeveloperPasscodePage> {
                 SizedBox(
                   height: 52,
                   child: FilledButton(
-                    onPressed: _submitting ? null : _submit,
+                    onPressed: KitUiTelemetry.tap(
+                        ModalRoute.of(context)?.settings.name,
+                        'submit_passcode',
+                        _submitting ? null : _submit),
                     style: FilledButton.styleFrom(
                       backgroundColor: accent,
                       foregroundColor: Colors.white,

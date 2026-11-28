@@ -1,3 +1,4 @@
+import 'package:genrevibes_core/genrevibes_core.dart';
 import 'package:flutter/material.dart';
 
 /// A bench page whose contents are rebuilt on demand.
@@ -47,6 +48,13 @@ class _DevScaffoldState extends State<DevScaffold> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: Navigator.canPop(context)
+            ? BackButton(onPressed: () {
+                KitUiTelemetry.action(
+                    ModalRoute.of(context)?.settings.name, 'back');
+                Navigator.maybePop(context);
+              })
+            : null,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -59,7 +67,8 @@ class _DevScaffoldState extends State<DevScaffold> {
           IconButton(
             tooltip: 'Re-read state',
             icon: const Icon(Icons.refresh),
-            onPressed: _pull,
+            onPressed: KitUiTelemetry.tap(
+                ModalRoute.of(context)?.settings.name, 'refresh', _pull),
           ),
         ],
       ),

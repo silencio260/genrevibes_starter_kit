@@ -42,10 +42,13 @@ class ActionRow extends StatefulWidget {
     this.timeout = const Duration(seconds: 15),
     this.isDestructive = false,
     this.trailing,
+    this.telemetryId,
   });
 
   /// Button text.
   final String label;
+
+  final String? telemetryId;
 
   /// Optional explanation shown under the label.
   final String? subtitle;
@@ -78,6 +81,10 @@ class _ActionRowState extends State<ActionRow> {
 
   Future<void> _invoke() async {
     if (_phase == ActionPhase.running) return;
+    final id = widget.telemetryId;
+    if (id != null) {
+      KitUiTelemetry.action(ModalRoute.of(context)?.settings.name, id);
+    }
     setState(() {
       _phase = ActionPhase.running;
       _result = null;
@@ -194,10 +201,18 @@ class _ActionRowState extends State<ActionRow> {
               phase: _phase,
               result: _result!,
               took: _took,
-              onDismiss: () => setState(() {
-                _phase = ActionPhase.idle;
-                _result = null;
-              }),
+              onDismiss: () {
+                final id = widget.telemetryId;
+                if (id != null) {
+                  KitUiTelemetry.action(
+                      ModalRoute.of(context)?.settings.name, 'dismiss_result',
+                      option: id);
+                }
+                setState(() {
+                  _phase = ActionPhase.idle;
+                  _result = null;
+                });
+              },
             ),
         ],
       ),

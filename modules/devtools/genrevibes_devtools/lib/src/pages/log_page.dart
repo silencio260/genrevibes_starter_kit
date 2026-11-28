@@ -55,12 +55,20 @@ class _DevLogPageState extends State<DevLogPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: Navigator.canPop(context)
+            ? BackButton(onPressed: () {
+                KitUiTelemetry.action(
+                    ModalRoute.of(context)?.settings.name, 'back');
+                Navigator.maybePop(context);
+              })
+            : null,
         title: const Text('Kit log'),
         actions: <Widget>[
           IconButton(
             tooltip: 'Clear',
             icon: const Icon(Icons.delete_sweep),
-            onPressed: () => setState(widget.logger.clear),
+            onPressed: KitUiTelemetry.tap(ModalRoute.of(context)?.settings.name,
+                'clear_log', () => setState(widget.logger.clear)),
           ),
         ],
         bottom: PreferredSize(
@@ -85,14 +93,20 @@ class _DevLogPageState extends State<DevLogPage> {
                     ChoiceChip(
                       label: const Text('all', style: TextStyle(fontSize: 11)),
                       selected: _minimum == null,
-                      onSelected: (_) => setState(() => _minimum = null),
+                      onSelected: KitUiTelemetry.select(
+                          ModalRoute.of(context)?.settings.name,
+                          'all_levels',
+                          (_) => setState(() => _minimum = null)),
                     ),
                     for (final level in KitLogLevel.values)
                       ChoiceChip(
                         label: Text(level.name,
                             style: const TextStyle(fontSize: 11)),
                         selected: _minimum == level,
-                        onSelected: (_) => setState(() => _minimum = level),
+                        onSelected: KitUiTelemetry.select(
+                            ModalRoute.of(context)?.settings.name,
+                            'select_level',
+                            (_) => setState(() => _minimum = level)),
                       ),
                   ],
                 ),

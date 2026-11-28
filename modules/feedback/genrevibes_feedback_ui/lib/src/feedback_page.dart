@@ -19,11 +19,14 @@ Future<bool> openFeedbackPage(
   Duration submissionTimeout = const Duration(seconds: 30),
   Widget Function(Widget)? protectContent,
   Map<String, String> metadata = const <String, String>{},
+  RouteSettings? routeSettings,
+  String? telemetryPage,
   void Function(FeedbackSubmission submission, KitResult<void> result)?
       onSubmitted,
 }) async {
   final sent = await Navigator.of(context).push<bool>(
     MaterialPageRoute<bool>(
+      settings: routeSettings,
       builder: (_) {
         final page = FeedbackPage(
           provider: provider,
@@ -37,6 +40,7 @@ Future<bool> openFeedbackPage(
           submissionTimeout: submissionTimeout,
           metadata: metadata,
           onSubmitted: onSubmitted,
+          telemetryPage: telemetryPage,
         );
         return protectContent?.call(page) ?? page;
       },
@@ -63,7 +67,11 @@ class FeedbackPage extends StatefulWidget {
     this.submissionTimeout = const Duration(seconds: 30),
     this.metadata = const <String, String>{},
     this.onSubmitted,
+    this.telemetryPage,
   });
+
+  /// Optional allowlisted page ID supplied by the host for control events.
+  final String? telemetryPage;
 
   /// Sends the submission.
   final FeedbackProvider provider;
@@ -236,6 +244,12 @@ class _FeedbackPageState extends State<FeedbackPage> {
           titleTextStyle: titleStyle?.color == null && foreground != null
               ? titleStyle?.copyWith(color: foreground)
               : titleStyle,
+          leading: widget.telemetryPage == null
+              ? null
+              : BackButton(
+                  onPressed:
+                      KitUiTelemetry.tap(widget.telemetryPage, 'back', _leave),
+                ),
           title: Text(_labels.title),
         ),
         // The scaffold makes room for the keyboard and the form scrolls in the
@@ -312,11 +326,17 @@ class _FeedbackPageState extends State<FeedbackPage> {
                     removeLabel: labels.removeScreenshot,
                     onRemove: _sending
                         ? null
-                        : () => setState(() => _attachments.removeAt(i)),
+                        : KitUiTelemetry.tap(
+                            widget.telemetryPage,
+                            'remove_screenshot',
+                            () => setState(() => _attachments.removeAt(i))),
                   ),
                 if (_attachments.length < widget.maxScreenshots)
                   OutlinedButton.icon(
-                    onPressed: _sending || _picking ? null : _addScreenshot,
+                    onPressed: KitUiTelemetry.tap(
+                        widget.telemetryPage,
+                        'add_screenshot',
+                        _sending || _picking ? null : _addScreenshot),
                     icon: const Icon(Icons.add_photo_alternate_outlined),
                     label: Text(labels.addScreenshot),
                     style: OutlinedButton.styleFrom(
@@ -344,7 +364,8 @@ class _FeedbackPageState extends State<FeedbackPage> {
           const SizedBox(height: 28),
           _button(
             accent: accent,
-            onPressed: _sending ? null : _submit,
+            onPressed: KitUiTelemetry.tap(
+                widget.telemetryPage, 'send', _sending ? null : _submit),
             child: _sending
                 ? const SizedBox(
                     width: 22,
@@ -400,7 +421,11 @@ class _FeedbackPageState extends State<FeedbackPage> {
           ),
         ),
         const SizedBox(height: 32),
-        _button(accent: accent, onPressed: _leave, child: Text(labels.done)),
+        _button(
+          accent: accent,
+          onPressed: KitUiTelemetry.tap(widget.telemetryPage, 'done', _leave),
+          child: Text(labels.done),
+        ),
       ],
     );
   }

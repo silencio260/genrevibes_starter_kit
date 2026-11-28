@@ -1,3 +1,4 @@
+import 'package:genrevibes_core/genrevibes_core.dart';
 import 'package:flutter/material.dart';
 import 'package:genrevibes_system_ui/genrevibes_system_ui.dart';
 
@@ -37,10 +38,12 @@ class DevNavigationBarPage extends StatelessWidget {
             style: const TextStyle(fontSize: 11),
           ),
           value: controller.developerShowsEverywhere,
-          onChanged: (value) async {
+          onChanged: KitUiTelemetry.select(
+              ModalRoute.of(context)?.settings.name, 'navigation_bar_override',
+              (value) async {
             await controller.setDeveloperShowsEverywhere(value);
             refresh();
-          },
+          }),
         ),
         const DevNote(
           'Remembered on this device. Turn it off to see the app the way users '
