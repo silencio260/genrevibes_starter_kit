@@ -159,6 +159,38 @@ void main() {
       expect(store.values[EngagementKeys.totalOpens], 1);
     });
 
+    test('an evening install back next morning reports day 1 then', () async {
+      // Days are calendar days: 13 hours after an evening install, the next
+      // morning's first session is day 1. Counting 24-hour periods made it
+      // day 0, and later sessions that day were never checked again.
+      final store = MemoryKeyValueStore();
+      final observer = _RecordingObserver();
+      final clock = _FixedClock(DateTime(2026, 1, 1, 20));
+      final tracker = await _ready(store, clock, observer: observer);
+      await tracker.recordAppOpen();
+
+      clock.value = DateTime(2026, 1, 2, 9);
+      await tracker.recordSession();
+      expect(tracker.snapshot.daysSinceInstall, 1);
+      clock.value = DateTime(2026, 1, 2, 22);
+      await tracker.recordSession();
+
+      expect(
+          observer.milestones, <RetentionMilestone>[RetentionMilestone.day1]);
+    });
+
+    test('the install day stays day 0 until midnight', () {
+      final snapshot = EngagementSnapshot.compute(
+        now: DateTime(2026, 3, 29, 23, 59),
+        installedAt: DateTime(2026, 3, 29, 0, 5),
+        lastOpenedAt: null,
+        totalOpens: 1,
+        sessionTimestamps: const <DateTime>[],
+        activeDates: const <DateTime>[],
+      );
+      expect(snapshot.daysSinceInstall, 0);
+    });
+
     test('a session before any open reports nothing', () async {
       final observer = _RecordingObserver();
       final tracker = await _ready(

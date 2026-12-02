@@ -29,7 +29,7 @@ final class EngagementSnapshot {
       sessionsToday: sessionsToday,
       activeDates: dates,
       daysSinceInstall:
-          installedAt == null ? 0 : now.difference(installedAt).inDays,
+          installedAt == null ? 0 : _calendarDaysBetween(installedAt, now),
       daysSinceLastOpen:
           lastOpenedAt == null ? 0 : now.difference(lastOpenedAt).inDays,
     );
@@ -64,7 +64,11 @@ final class EngagementSnapshot {
   /// Distinct calendar days with at least one open.
   final List<DateTime> activeDates;
 
-  /// Whole days since install.
+  /// Calendar days since install, in local time: 0 on the install day, 1 on
+  /// the next day at any hour. Milestones and day-N rules use this, and they
+  /// are checked on the first session of a calendar day, so counting whole
+  /// 24-hour periods instead would miss most day-after returns (an evening
+  /// install opened next morning would still be day 0).
   final int daysSinceInstall;
 
   /// Whole days since the last open.
@@ -148,4 +152,11 @@ final class EngagementSnapshot {
 
   static DateTime _dateOnly(DateTime value) =>
       DateTime(value.year, value.month, value.day);
+
+  /// Local calendar days from [from] to [to]. Uses UTC dates so a daylight
+  /// saving change (a 23- or 25-hour day) cannot shift the count.
+  static int _calendarDaysBetween(DateTime from, DateTime to) =>
+      DateTime.utc(to.year, to.month, to.day)
+          .difference(DateTime.utc(from.year, from.month, from.day))
+          .inDays;
 }
